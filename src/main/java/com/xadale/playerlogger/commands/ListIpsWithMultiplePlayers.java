@@ -16,6 +16,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.permissions.PermissionLevel;
 
 public class ListIpsWithMultiplePlayers {
   public static int execute(CommandContext<CommandSourceStack> context, File logFile) {
@@ -39,7 +40,7 @@ public class ListIpsWithMultiplePlayers {
       if (entry.getValue().size() >= 2) {
         found = true;
         response.append("\n");
-        if (Permissions.check(source, "altx.viewips", 4)) {
+        if (Permissions.check(source, "altx.viewips", PermissionLevel.ADMINS)) {
           response.append("§3- (§b").append(getIpText(entry.getKey())).append("§3): §f");
         } else {
           response.append("§3- §f");
