@@ -1,6 +1,6 @@
 package com.xadale.playerlogger.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import java.io.BufferedReader;
 import java.io.File;
@@ -19,13 +19,14 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.permissions.PermissionLevel;
 
 public class HandleAltsCommand {
 
   private static final Pattern ipPattern = Pattern.compile("^(\\d{1,3}\\.){3}\\d{1,3}$");
 
   public static int execute(CommandContext<CommandSourceStack> context, File logFile) {
-    String query = StringArgumentType.getString(context, "query").trim();
+    String query = StringArgument.getString(context, "query").trim();
     Map<String, Set<String>> ipToPlayers = new HashMap<>();
     Map<String, Set<String>> playerToIps = new HashMap<>();
 
@@ -38,7 +39,7 @@ public class HandleAltsCommand {
       return 0;
     }
 
-    if ((query.contains(".") && !Permissions.check(source, "altx.viewips", 4))) {
+    if ((query.contains(".") && !Permissions.check(source, "altx.viewips", PermissionLevel.ADMINS))) {
       source.sendSuccess(
               () -> Component.literal("§cYou do not have permission to search for players using IPs"),
               false);
@@ -67,7 +68,7 @@ public class HandleAltsCommand {
     Set<String> ips = playerToIps.get(query);
     if (ips != null) {
         MutableComponent response = Component.literal("");
-      if (Permissions.check(source, "altx.viewips", 4)) {
+      if (Permissions.check(source, "altx.viewips", PermissionLevel.ADMINS)) {
         response
             .append("§bPlayer §3")
             .append(query)
@@ -80,7 +81,7 @@ public class HandleAltsCommand {
         Set<String> players = ipToPlayers.get(ip);
 
         response.append("\n");
-        if (Permissions.check(source, "altx.viewips", 4)) {
+        if (Permissions.check(source, "altx.viewips", PermissionLevel.ADMINS)) {
           response.append("§3- (§b").append(getIpText(ip)).append("§3): §f");
         } else {
           response.append("§3- §f");
